@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5c400">
+<title>Préinscription PAYTOU | EK POINT SERVICES</title>
+<style>
+:root{--yellow:#f5c400;--ink:#171717;--muted:#666}*{box-sizing:border-box}
+body{margin:0;background:#f4f4f1;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--ink);color:white;padding:18px 20px;border-bottom:5px solid var(--yellow)}
+.brand{max-width:720px;margin:auto;font-weight:900;letter-spacing:.06em}.brand span{color:var(--yellow)}
+main{max-width:600px;margin:32px auto;padding:0 16px}.card{background:white;border:1px solid #e5e5e5;border-radius:20px;padding:26px;box-shadow:0 12px 35px #0000000c}
+.tag{display:inline-block;background:#fff3b0;padding:5px 10px;border-radius:30px;font-size:12px;font-weight:800}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:15px 0 8px}p{color:var(--muted)}
+label{display:block;font-weight:700;margin:16px 0 6px}input{width:100%;padding:14px;border:1px solid #ccc;border-radius:11px;font:inherit}
+button{width:100%;margin-top:20px;background:var(--yellow);border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.fine{font-size:12px}.status{margin-top:14px;font-weight:700}.ok{color:#16733a}.err{color:#b42318}
+footer{text-align:center;color:#777;font-size:12px;padding:20px}
+</style></head>
+<body>
+<header><div class="brand">EK POINT <span>SERVICES</span></div></header>
+<main><section class="card">
+<div class="tag">PRÉINSCRIPTION PAYTOU</div>
+<h1>Préparez votre inscription</h1>
+<p>Renseignez vos informations. Après validation, vous serez dirigé vers la boutique officielle PAYTOU correspondant à votre téléphone.</p>
+<form id="form">
+<label for="lastName">Nom</label><input id="lastName" name="lastName" maxlength="80" autocomplete="family-name" required>
+<label for="firstNames">Prénoms</label><input id="firstNames" name="firstNames" maxlength="120" autocomplete="given-name" required>
+<label for="phone">Numéro de téléphone</label><input id="phone" name="phone" type="tel" maxlength="24" autocomplete="tel" placeholder="+225 07 00 00 00 00" required>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input id="consent" type="checkbox" required style="width:auto;margin-top:5px"> <span>J'accepte que mes informations soient enregistrées par EK POINT SERVICES pour le suivi de ma demande de préinscription PAYTOU.</span></label>
+<p class="fine">Le code agence est associé à votre demande en arrière-plan. Cette préinscription ne crée pas votre compte PAYTOU et ne garantit pas le rattachement de votre compte à une agence. Vérifiez le code agent dans l'application PAYTOU si un champ vous est présenté.</p>
+<button id="submit" type="submit">Valider et télécharger PAYTOU</button>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+</form></section></main>
+<footer>© EK POINT SERVICES — Préinscription PAYTOU</footer>
+<script>
+const form=document.querySelector("#form"),btn=document.querySelector("#submit"),statusBox=document.querySelector("#status");
+form.addEventListener("submit",async e=>{
+ e.preventDefault();statusBox.className="status";statusBox.textContent="Enregistrement en cours…";btn.disabled=true;
+ try{
+  const res=await fetch("/api/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
+   lastName:document.querySelector("#lastName").value,
+   firstNames:document.querySelector("#firstNames").value,
+   phone:document.querySelector("#phone").value,
+   consent:document.querySelector("#consent").checked
+  })});
+  const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"Erreur");
+  statusBox.className="status ok";statusBox.textContent="Demande enregistrée. Redirection vers PAYTOU…";
+  location.href=data.redirect;
+ }catch(err){statusBox.className="status err";statusBox.textContent=err.message;btn.disabled=false;}
+});
+</script></body></html>
